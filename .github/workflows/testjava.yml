@@ -1,0 +1,42 @@
+name: Run Unit Tests
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Download JUnit
+        run: |
+          mkdir -p lib
+          curl -L https://repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar -o lib/junit.jar
+          curl -L https://repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar -o lib/hamcrest.jar
+
+      - name: Compile source
+        run: |
+          mkdir -p out
+          javac -cp lib/junit.jar -d out src/userdetails/*.java
+
+      - name: Compile tests
+        run: |
+          javac -cp out:lib/junit.jar -d out test/userdetails/MessageTest.java
+          javac -cp out:lib/junit.jar -d out test/userdetails/TaskTest.java
+
+      - name: Run MessageTest
+        run: java -cp out:lib/junit.jar:lib/hamcrest.jar org.junit.runner.JUnitCore userdetails.MessageTest
+
+      - name: Run TaskTest
+        run: java -cp out:lib/junit.jar:lib/hamcrest.jar org.junit.runner.JUnitCore userdetails.TaskTest
